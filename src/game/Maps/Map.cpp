@@ -87,6 +87,18 @@ Map::~Map()
         m_data = nullptr;
     }
 
+#ifdef ENABLE_ELUNA
+    // Grid objects and instance scripts need their Lua state during teardown.
+    // Never remove a state belonging to another map with a reused key.
+    if (m_elunaInfo.IsValid() && !m_elunaInfo.IsGlobal())
+    {
+        Eluna* engine = GetEluna();
+        if (engine && engine->GetBoundMap() == this)
+            sElunaMgr->Destroy(m_elunaInfo);
+        m_elunaInfo = ElunaInfo();
+    }
+#endif
+
     //release reference count
     if (m_terrainData->Release())
         sTerrainMgr.UnloadTerrain(m_terrainData->GetMapId());
