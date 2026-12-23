@@ -2391,6 +2391,10 @@ Map* WorldObject::GetMap() const
 
 void WorldObject::ResetMap()
 {
+#ifdef ENABLE_ELUNA
+    // A teleporting player can outlive the old map and its event manager.
+    elunaMapEvents.reset();
+#endif
     m_currMap = nullptr;
     m_zoneScript = nullptr;
 }
